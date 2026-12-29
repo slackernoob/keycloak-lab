@@ -272,6 +272,16 @@ docker compose up -d
 
 **7. Check the result** as in 5.6. This time the version should be `26.4.7`.
 
+## Notes
+
+- All Keycloak state is in Postgres (the `pgdata` volume), so the Keycloak container can be replaced without losing users or config.
+- Keycloak migrates the database schema the first time a new version starts. 26.4.7 can't use the migrated schema, so a rollback needs the dump taken before the upgrade.
+- Keep a copy of the dump on the host. `docker compose up -d` may recreate the Postgres container, and anything in its `/tmp` is lost.
+- Read the upgrade notes for every version between the current one and the target. The `KC_HTTP_HOST` change is listed under 26.6.0.
+- Test an actual login after upgrading. A clean startup log isn't enough.
+
+Not covered: HTTPS, clustering, custom providers, zero-downtime upgrades.
+
 ## Stop or clean up
 
 Stop the lab and keep your data:
