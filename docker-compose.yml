@@ -1,0 +1,42 @@
+# Local Keycloak learning lab. Not for production: dev mode, plain HTTP, weak passwords.
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: keycloak
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  keycloak:
+    # Starts on an older version on purpose, so there is something to patch.
+    # For the patch (README step 5), comment out the first image line and
+    # uncomment the second. Only one image line may be active.
+    image: quay.io/keycloak/keycloak:26.4.7
+    # image: quay.io/keycloak/keycloak:26.6.4
+    command: start-dev
+    environment:
+      # Also uncomment this line for the patch. From 26.6, dev mode may only
+      # accept connections from inside its own container without it.
+      # KC_HTTP_HOST: 0.0.0.0
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: keycloak
+      # Only used the first time, when the database is empty.
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:

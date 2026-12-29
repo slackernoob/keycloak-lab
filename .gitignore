@@ -1,0 +1,5 @@
+# Database backups contain password hashes and private keys
+*.dump
+
+# Personal notes
+HANDOFF.md
